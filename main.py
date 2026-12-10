@@ -37,12 +37,50 @@ Macerate 4-6 weeks in dark glass, kept cool and dark, shaking weekly. Ready when
 Wear: 1-2 sprays on pulse points, patch-test first. Store cool, dark, capped; use within 12 months."""
 
 
+DROPS = {
+    "saffron": 10,
+    "jasmine": 24,
+    "amberwood": 36,
+    "ambergris": 24,
+    "fir balsam": 30,
+    "cedarwood": 26,
+    "ethyl maltol": 20,
+    "ambroxan": 16,
+    "oakmoss": 4,
+    "DPG": 10,
+}
+EXPECTED_TOTAL_DROPS = 200
+CONCENTRATE_ML = 2.0
+ALCOHOL_ML = 8.0
+EXPECTED_STRENGTH = 0.20  # 20% EdP
+
+
+def validate_recipe() -> None:
+    """Check the recipe numbers stated in ENTRY before writing it out."""
+    total = sum(DROPS.values())
+    if total != EXPECTED_TOTAL_DROPS:
+        raise ValueError(
+            f"drop total is {total}, expected {EXPECTED_TOTAL_DROPS}"
+        )
+    strength = CONCENTRATE_ML / (CONCENTRATE_ML + ALCOHOL_ML)
+    if abs(strength - EXPECTED_STRENGTH) > 1e-9:
+        raise ValueError(
+            f"diluted strength is {strength:.1%}, expected "
+            f"{EXPECTED_STRENGTH:.0%}"
+        )
+
+
+def build_entry() -> str:
+    validate_recipe()
+    return ENTRY
+
+
 def main() -> int:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+        f.write(build_entry())
     return 0
 
 
